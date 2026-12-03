@@ -72,6 +72,8 @@ pluginManagement {
             maven { url = uri(path) }
         }
         gradlePluginPortal()
+        // TAVU: second source for Proton's build plugin, which the portal sometimes does not deliver
+        mavenCentral()
     }
 }
 

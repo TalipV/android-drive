@@ -53,3 +53,8 @@ new upstream code.
   release version is not in the public repository, because `app/.gitignore` excludes the folder
   (add changes there with `git add -f`). Ours does nothing; the app calls it only in debug and
   alpha builds.
+
+## 6. Second source for build plugins
+
+- `settings.gradle.kts`: `mavenCentral()` in addition to the Gradle plugin portal. The portal
+  repeatedly failed to deliver Proton's `include-core-build` plugin to CI.
