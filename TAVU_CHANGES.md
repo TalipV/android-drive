@@ -1,0 +1,48 @@
+# Changes against upstream Proton Drive
+
+This file lists every place where this fork (Proton Drive TAVU) differs from the original Proton
+Drive for Android. Keep it complete: every change to upstream files or new file is recorded here
+in the same commit. In the code, our changes are marked with `TAVU:` comments, so
+`git grep -n "TAVU"` finds them.
+
+## Upstream base
+
+| | |
+|---|---|
+| Upstream repository | https://github.com/ProtonDriveApps/android-drive |
+| Base tag | `3.4.0` (also the newest commit of upstream's `main`) |
+| Base commit | `51fa6fe5` (2026-11-27) |
+| Upstream version | 3.4.0 (versionCode 581 by upstream's formula in the public repository) |
+
+Full diff against upstream: `git diff 51fa6fe5 main`.
+
+When a new upstream release is merged, update this table and check every entry below against the
+new upstream code.
+
+## 1. Own app identity (installs next to the original app)
+
+- `app/build.gradle.kts`, flavor `prod`: `applicationIdSuffix = ".tavu"`, so the package is
+  `me.proton.android.drive.tavu`. The `namespace` is unchanged.
+- `app/src/prod/res/values/strings_tavu.xml` (new): `app_name` is "Proton Drive TAVU" (overrides
+  upstream's string, which is not touched).
+
+## 2. Versioning
+
+- `app/build.gradle.kts`: `tavuVersion` (own counter) as `versionNameSuffix` of `prod`
+  (`3.4.0.1`); `tavuUpstreamVersionCode` (581) instead of the commit count; `versionCode` in CI =
+  `tavuUpstreamVersionCode * 1000 + run number`; new BuildConfig field `UPSTREAM_VERSION_NAME`.
+  `APP_VERSION_HEADER` is unchanged (upstream version).
+- `app/src/main/kotlin/me/proton/android/drive/network/DriveApiClient.kt`: the user agent has the
+  upstream version.
+
+## 3. Release signing
+
+- `app/build.gradle.kts`: signing config `tavuRelease` from the environment variables
+  `TAVU_KEYSTORE_FILE`, `TAVU_KEYSTORE_PASSWORD`, `TAVU_KEY_ALIAS`, `TAVU_KEY_PASSWORD`; without
+  them `release` uses the debug keystore as upstream does.
+
+## 4. New files
+
+- `.github/workflows/build.yml`: builds `prodRelease`; pushes to `main` refresh the prerelease
+  `latest`.
+- `CLAUDE.md`, `TAVU_CHANGES.md`.

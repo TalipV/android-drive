@@ -138,6 +138,14 @@ val privateProperties = Properties().apply {
     }
 }
 
+// TAVU: own counter on top of the upstream version (3.4.0 -> 3.4.0.1, 3.4.0.2, ...). Raise it with
+// every change to the app; reset it to 1 when a new upstream release is merged.
+val tavuVersion = 1
+
+// TAVU: versionCode of the upstream release we are based on: its commit count (58) * 10 + 1, see the
+// prod flavor. Fixed here, because our own commits and CI's shallow clone change the commit count.
+val tavuUpstreamVersionCode = 581
+
 val lastAlpha = tags.countSubstrings("${Config.versionName}-alpha")
 val lastBeta = tags.countSubstrings("${Config.versionName}-beta")
 
@@ -185,6 +193,9 @@ android {
         androidLocales(Config.resourceConfigurations)
 
         buildConfigField("String", "APP_VERSION_HEADER", "\"android-drive@$versionName\"")
+        // TAVU: plain upstream version for Proton's servers (user agent); APP_VERSION_HEADER above
+        // has it too, because our counter is only added as a suffix of the prod flavor.
+        buildConfigField("String", "UPSTREAM_VERSION_NAME", "\"${Config.versionName}\"")
         buildConfigField("String", "FLAVOR_DEVELOPMENT", "\"dev\"")
         buildConfigField("String", "FLAVOR_ALPHA", "\"alpha\"")
         buildConfigField("String", "FLAVOR_BETA", "\"beta\"")
@@ -250,7 +261,13 @@ android {
             versionNameSuffix = "-beta ($gitCommitCount)"
         }
         create("prod") {
-            versionCode = (versionCodeFromGitCommitCount * 10) + 1
+            // TAVU: own package ID, so this build installs next to the original Proton Drive.
+            applicationIdSuffix = ".tavu"
+            versionNameSuffix = ".$tavuVersion"
+            // TAVU: CI passes -PtavuBuildNumber=<run number>, so every build installs as an update.
+            versionCode = (findProperty("tavuBuildNumber") as String?)
+                ?.let { tavuUpstreamVersionCode * 1000 + it.toInt() }
+                ?: tavuUpstreamVersionCode
         }
     }
 
@@ -258,9 +275,23 @@ android {
         viewBinding = true // required by Core presentation
     }
 
+    // TAVU: release keystore, passed in by CI (see .github/workflows/build.yml).
+    // Without these variables, release builds fall back to the debug keystore.
+    signingConfigs {
+        val tavuKeystoreFile = System.getenv("TAVU_KEYSTORE_FILE")
+        if (!tavuKeystoreFile.isNullOrEmpty()) {
+            create("tavuRelease") {
+                storeFile = file(tavuKeystoreFile)
+                storePassword = System.getenv("TAVU_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("TAVU_KEY_ALIAS")
+                keyPassword = System.getenv("TAVU_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("tavuRelease") ?: signingConfigs.getByName("debug")
         }
     }
 

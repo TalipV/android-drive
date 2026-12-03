@@ -36,7 +36,8 @@ class DriveApiClient @Inject constructor(
     override suspend fun shouldUseDoh(): Boolean = false
     override val userAgent: String
         get() = StringBuilder()
-            .append("ProtonDrive/${BuildConfig.VERSION_NAME} ")
+            // TAVU: Proton's servers know only upstream versions
+            .append("ProtonDrive/${BuildConfig.UPSTREAM_VERSION_NAME} ")
             .append("(")
             .append("Android ${Build.VERSION.RELEASE}; ")
             .append("${Build.BRAND} ${Build.MODEL})")

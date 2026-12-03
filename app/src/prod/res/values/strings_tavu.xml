@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TAVU: name that tells this build apart from the original Proton Drive -->
+<resources>
+    <string name="app_name" translatable="false">Proton Drive TAVU</string>
+</resources>
