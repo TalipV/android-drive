@@ -46,3 +46,10 @@ new upstream code.
 - `.github/workflows/build.yml`: builds `prodRelease`; pushes to `main` refresh the prerelease
   `latest`.
 - `CLAUDE.md`, `TAVU_CHANGES.md`.
+
+## 5. Missing upstream file
+
+- `app/src/release/kotlin/me/proton/android/drive/usecase/GetFileLoggerTree.kt` (new): upstream's
+  release version is not in the public repository, because `app/.gitignore` excludes the folder
+  (add changes there with `git add -f`). Ours does nothing; the app calls it only in debug and
+  alpha builds.
