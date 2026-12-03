@@ -58,3 +58,13 @@ new upstream code.
 
 - `settings.gradle.kts`: `mavenCentral()` in addition to the Gradle plugin portal. The portal
   repeatedly failed to deliver Proton's `include-core-build` plugin to CI.
+
+## 7. Memory split of the CI build
+
+- `.github/workflows/build.yml`: 10 GB heap for Gradle (R8 runs in it; upstream's
+  `gradle.properties` has 7 GB) and at most 3 GB for the Kotlin daemon. Set only in CI,
+  `gradle.properties` is unchanged.
+- Why: the first build took 66 minutes, 52 of them in R8 (`minifyProdReleaseWithR8`). Measured on
+  2026-12-03 with these values: 15.5 minutes, about 6 of them in R8 (one run, no build cache).
+- It is tight: the 16 GB runner had only about 0.5 GB left at the worst moment. If builds get slow
+  or run out of memory, adjust the values, use a larger runner or switch R8 off.

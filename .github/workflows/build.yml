@@ -66,7 +66,10 @@ jobs:
           else
             echo "::warning::No signing secrets available; this APK is signed with the debug keystore."
           fi
-          ./gradlew :app:assembleProdRelease -PtavuBuildNumber=${{ github.run_number }} --stacktrace
+          # Memory split for the 16 GB runner, see TAVU_CHANGES.md: with upstream's 7 GB, R8 took 52 minutes.
+          ./gradlew :app:assembleProdRelease -PtavuBuildNumber=${{ github.run_number }} --stacktrace \
+            "-Dorg.gradle.jvmargs=-Xmx10g -XX:+UseParallelGC" \
+            -Pkotlin.daemon.jvmargs=-Xmx3g
 
       - name: Collect APK
         run: |
