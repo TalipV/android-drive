@@ -68,3 +68,14 @@ new upstream code.
   2026-12-03 with these values: 15.5 minutes, about 6 of them in R8 (one run, no build cache).
 - It is tight: the 16 GB runner had only about 0.5 GB left at the worst moment. If builds get slow
   or run out of memory, adjust the values, use a larger runner or switch R8 off.
+
+## 8. Update check
+
+- Whenever the main screen comes to the front, the app reads the title of our GitHub release `latest`
+  in the background (at most every 5 minutes). If that version is newer than the installed one, a dialog
+  locks the app until it is muted for 3 hours or the app is updated; "Open download page" keeps it
+  open. Errors (e.g. offline) show nothing. Only the main screen is locked.
+- `app/src/main/kotlin/.../tavu/update/TavuUpdateCheck.kt` (new, same file in all TAVU apps),
+  `res/values*/strings_tavu_update.xml` (new), provider in `AndroidManifest.xml`.
+- It needs a public repository and the release title "TAVU <version> (...)" that the CI writes. If
+  the repository becomes private, the check finds nothing without any message.
