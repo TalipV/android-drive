@@ -140,7 +140,7 @@ val privateProperties = Properties().apply {
 
 // TAVU: own counter on top of the upstream version (3.4.0 -> 3.4.0.1, 3.4.0.2, ...). Raise it with
 // every change to the app; reset it to 1 when a new upstream release is merged.
-val tavuVersion = 2
+val tavuVersion = 3
 
 // TAVU: versionCode of the upstream release we are based on: its commit count (58) * 10 + 1, see the
 // prod flavor. Fixed here, because our own commits and CI's shallow clone change the commit count.
