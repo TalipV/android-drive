@@ -61,6 +61,7 @@ import me.proton.core.util.kotlin.CoreLogger
 import java.util.Collections
 import java.util.concurrent.TimeUnit
 import me.proton.core.drive.i18n.R as I18N
+import me.proton.core.drive.files.domain.tavu.TavuPendingMoves
 
 @ExperimentalCoroutinesApi
 @HiltWorker
@@ -87,6 +88,12 @@ class MoveFileWorker @AssistedInject constructor(
             error.log(LogTag.MOVE, "Cannot get link to move file: $moveToParentId")
         }.getOrNull()?.id
         if (driveLinks.isEmpty() || parentId == null || parentId !is ParentId) {
+            // TAVU: they had left the folder at once; they are back, and a dialog says so
+            TavuPendingMoves.remove(driveLinks.map { it.id })
+            TavuPendingMoves.showError(
+                applicationContext,
+                applicationContext.getString(I18N.string.file_operation_error_occurred_moving_file)
+            )
             broadcastMessages(
                 userId = userId,
                 message = applicationContext.getString(I18N.string.file_operation_error_occurred_moving_file),
@@ -110,6 +117,12 @@ class MoveFileWorker @AssistedInject constructor(
                         driveLink.logFinished(ItemLifecycle.Outcome.FAILED)
                         if (!error.handledFileAlreadyExists()) {
                             error.log(LogTag.MOVE, "An error occurred while moving the file")
+                            // TAVU: the item had left the folder at once; it is back, and a dialog says so
+                            TavuPendingMoves.showError(
+                                applicationContext,
+                                applicationContext.getString(I18N.string.file_operation_error_occurred_moving_file) +
+                                    "\n\n" + driveLink.name + (error.message?.let { "\n$it" } ?: "")
+                            )
                             broadcastMessages(
                                 userId = userId,
                                 message = applicationContext.getString(I18N.string.file_operation_error_occurred_moving_file),
@@ -144,6 +157,8 @@ class MoveFileWorker @AssistedInject constructor(
             CoreLogger.d(LogTag.MOVE, e, e.message.orEmpty())
             cancel()
         }
+        // TAVU: done (moved, or back in the old folder after a failure)
+        TavuPendingMoves.remove(driveLinks.map { it.id })
         deselectLinks(selectionId).onFailure { error ->
             error.log(LogTag.MOVE, "Failed to deselect links")
         }

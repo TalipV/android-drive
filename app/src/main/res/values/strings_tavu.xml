@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TAVU: own strings -->
+<resources>
+    <string name="tavu_moved_to">Moved to \"%1$s\"</string>
+    <string name="tavu_move_root">My files</string>
+    <string name="tavu_move_failed">The move could not be done after all.\n\nReason: %1$s</string>
+    <string name="tavu_action_failed_title">Action failed</string>
+</resources>

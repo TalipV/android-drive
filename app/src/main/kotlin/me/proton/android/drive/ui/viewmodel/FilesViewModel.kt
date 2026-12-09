@@ -122,6 +122,8 @@ import me.proton.core.drive.base.domain.extension.combine as baseCombine
 import me.proton.core.drive.base.presentation.R as BasePresentation
 import me.proton.core.drive.i18n.R as I18N
 import me.proton.core.presentation.R as CorePresentation
+import me.proton.core.drive.files.domain.tavu.TavuPendingMoves
+import androidx.paging.filter
 
 @HiltViewModel
 @ExperimentalCoroutinesApi
@@ -213,7 +215,14 @@ class FilesViewModel @Inject constructor(
 
     val driveLinks: Flow<PagingData<DriveLink>> =
         driveLink.filterNotNull()
-            .flatMapLatest { folder -> getPagedDriveLinks(folder.id) }
+            .flatMapLatest { folder ->
+                // TAVU: items that are being moved leave the folder at once (a new PagingData per change)
+                TavuPendingMoves.ids.flatMapLatest { moving ->
+                    getPagedDriveLinks(folder.id).map { links ->
+                        if (moving.isEmpty()) links else links.filter { link -> link.id !in moving }
+                    }
+                }
+            }
             .cachedIn(viewModelScope)
 
     val uploadingFileLinks: Flow<List<UploadFileLink>> = driveLink

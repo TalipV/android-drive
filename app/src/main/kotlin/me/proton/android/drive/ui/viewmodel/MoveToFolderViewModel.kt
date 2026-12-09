@@ -68,6 +68,9 @@ import me.proton.core.util.kotlin.CoreLogger
 import javax.inject.Inject
 import me.proton.core.drive.i18n.R as I18N
 import me.proton.core.presentation.R as CorePresentation
+import android.widget.Toast
+import me.proton.core.drive.files.domain.tavu.TavuPendingMoves
+import me.proton.android.drive.R
 
 @ExperimentalCoroutinesApi
 @HiltViewModel
@@ -211,12 +214,30 @@ class MoveToFolderViewModel @Inject constructor(
             CoreLogger.w(LogTag.MOVE, "folder same as parent, move aborted")
         } else {
             val linkIds = driveLinksToMove.value.map { driveLink -> driveLink.id }
+            // TAVU: the moved items leave the old folder and a toast confirms at once; the move worker
+            // finishes in the background and reports a failure with a dialog
+            TavuPendingMoves.add(linkIds)
+            val folderName = folder.displayName ?: if (folder.parentId == null) {
+                appContext.getString(R.string.tavu_move_root)
+            } else {
+                folder.name
+            }
+            Toast.makeText(
+                appContext,
+                appContext.getString(R.string.tavu_moved_to, folderName),
+                Toast.LENGTH_SHORT
+            ).show()
             moveFile(
                 userId = userId,
                 linkIds = linkIds,
                 parentId = folder.id,
             ).onFailure { error ->
                 error.log(VIEW_MODEL, "Failed to move files for ${linkIds.map { it.id }}")
+                TavuPendingMoves.remove(linkIds) // TAVU: not started, show them again
+                TavuPendingMoves.showError(
+                    appContext,
+                    appContext.getString(R.string.tavu_move_failed, error.message ?: error.javaClass.simpleName)
+                )
             }
             selectionId?.let {
                 deselectLinks(selectionId).onFailure { error ->

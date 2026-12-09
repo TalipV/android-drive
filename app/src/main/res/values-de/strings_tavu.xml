@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TAVU: own strings -->
+<resources>
+    <string name="tavu_moved_to">Nach „%1$s“ verschoben</string>
+    <string name="tavu_move_root">Meine Dateien</string>
+    <string name="tavu_move_failed">Das Verschieben konnte doch nicht ausgeführt werden.\n\nGrund: %1$s</string>
+    <string name="tavu_action_failed_title">Aktion fehlgeschlagen</string>
+</resources>

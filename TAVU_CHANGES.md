@@ -79,3 +79,16 @@ new upstream code.
   `res/values*/strings_tavu_update.xml` (new), provider in `AndroidManifest.xml`.
 - It needs a public repository and the release title "TAVU <version> (...)" that the CI writes. If
   the repository becomes private, the check finds nothing without any message.
+
+## 9. Moving shows at once (since 3.4.0.4)
+
+Upstream moves in a background worker; the folder list changed only when the server had answered,
+which can take half a minute, so a move looked like it had not worked.
+- After "Move" the items leave the old folder at once and a toast says "Moved to "<folder>"". When the
+  worker is done they are in the new folder; on failure they come back and a dialog that must be
+  confirmed says so (in addition to upstream's error message).
+- `drive/files/domain/.../tavu/TavuPendingMoves.kt` (new): the items being moved, `showError`.
+- `app/.../ui/viewmodel/MoveToFolderViewModel.kt` (`confirmMove`), `app/.../ui/viewmodel/FilesViewModel.kt`
+  (`driveLinks` hides them), `drive/files/data/.../move/worker/MoveFileWorker.kt` (done / failure).
+- `app/.../tavu/TavuErrorDialogActivity.kt` (new, in `AndroidManifest.xml`), strings
+  `res/values*/strings_tavu.xml` (new).

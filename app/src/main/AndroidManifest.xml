@@ -40,6 +40,12 @@
         android:largeHeap="true"
         tools:replace="android:theme">
 
+        <!-- TAVU: error dialog of actions that failed in the background -->
+        <activity
+            android:name=".tavu.TavuErrorDialogActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
