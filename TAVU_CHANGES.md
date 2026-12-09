@@ -92,3 +92,8 @@ which can take half a minute, so a move looked like it had not worked.
   (`driveLinks` hides them), `drive/files/data/.../move/worker/MoveFileWorker.kt` (done / failure).
 - `app/.../tavu/TavuErrorDialogActivity.kt` (new, in `AndroidManifest.xml`), strings
   `res/values*/strings_tavu.xml` (new).
+- Since 3.4.0.5: the move worker is expedited on Android 12+ (`MoveFileWorker.getWorkRequest`), so it
+  starts at once instead of when Android likes. It logs how long it waited to start and how long the
+  move took ("TAVU move started ... ms after confirming", "TAVU move of ... took ... ms").
+  Refreshing the folders afterwards was already there: upstream wraps the move in `updateEventAction`,
+  which fetches the server's changes right after it.

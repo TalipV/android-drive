@@ -18,6 +18,8 @@
 
 package me.proton.core.drive.files.data.operation.move.worker
 
+import androidx.work.OutOfQuotaPolicy
+import android.os.Build
 import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.BackoffPolicy
@@ -83,6 +85,11 @@ class MoveFileWorker @AssistedInject constructor(
     private val allowUndo = inputData.getBoolean(KEY_ALLOW_UNDO, true)
 
     override suspend fun doWork(): Result = supervisorScope {
+        // TAVU: how long the move waited to start and how long the server took (for slow moves)
+        val tavuStartedAt = System.currentTimeMillis()
+        inputData.getLong(KEY_TAVU_ENQUEUED_AT, 0L).takeIf { it > 0L }?.let { enqueuedAt ->
+            CoreLogger.i(LogTag.MOVE, "TAVU move started ${tavuStartedAt - enqueuedAt} ms after confirming")
+        }
         val driveLinks = getSelectedDriveLinks(selectionId).first()
         val parentId = getLink(moveToParentId).toResult().onFailure { error ->
             error.log(LogTag.MOVE, "Cannot get link to move file: $moveToParentId")
@@ -141,6 +148,7 @@ class MoveFileWorker @AssistedInject constructor(
         }
         try {
             deferred.awaitAll()
+            CoreLogger.i(LogTag.MOVE, "TAVU move of ${driveLinks.size} item(s) took ${System.currentTimeMillis() - tavuStartedAt} ms")
             if (succeeded.isNotEmpty()) {
                 broadcastMessages(
                     userId = userId,
@@ -219,6 +227,7 @@ class MoveFileWorker @AssistedInject constructor(
         private const val KEY_MOVE_TO_ALBUM_ID = "KEY_MOVE_TO_ALBUM_ID"
         private const val KEY_MOVE_TO_SHARE_ID = "KEY_MOVE_TO_SHARE_ID"
         private const val KEY_ALLOW_UNDO = "KEY_ALLOW_UNDO"
+        private const val KEY_TAVU_ENQUEUED_AT = "tavuEnqueuedAt"
 
         fun getWorkRequest(
             userId: UserId,
@@ -243,8 +252,16 @@ class MoveFileWorker @AssistedInject constructor(
                     }
                     .putString(KEY_MOVE_TO_SHARE_ID, parentId.shareId.id)
                     .putBoolean(KEY_ALLOW_UNDO, allowUndo)
+                    .putLong(KEY_TAVU_ENQUEUED_AT, System.currentTimeMillis()) // TAVU
                     .build()
             )
+            .apply {
+                // TAVU: start at once instead of whenever Android likes (Android 12+; before that
+                // an expedited worker would need a notification of its own)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+                }
+            }
             .setBackoffCriteria(
                 BackoffPolicy.EXPONENTIAL,
                 WorkRequest.MIN_BACKOFF_MILLIS,
