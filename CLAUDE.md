@@ -48,5 +48,5 @@ The working copy is owned by another Windows account; pass
 `-c safe.directory=C:/Users/talip/source/repos/android-drive` to git.
 Line endings in the working tree are CRLF. Never push to `upstream`.
 
-Local builds: the Android SDK is in `C:/Users/talip/AppData/Local/Android/Sdk`, JDK 17 in
+Local builds: the Android SDK is in `C:/Users/talip/AppData/Local/Android/Sdk`, JDK 21 (since 3.5.0; the old JDK 17 is too old) in
 `C:/Program Files (x86)/Android/openjdk`.
