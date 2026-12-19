@@ -36,10 +36,10 @@ jobs:
         run: |
           # build start, German time (CET/CEST)
           echo "BUILD_DATE=$(TZ=Europe/Berlin date "+%Y-%m-%d %H:%M %Z")" >> "$GITHUB_ENV"
-          upstream=$(sed -n 's/.*const val versionName = "\(.*\)".*/\1/p' buildSrc/src/main/kotlin/Config.kt)
+          upstream=$(sed -n 's/^versionName=\(.*\)$/\1/p' app/app-version.properties)
           tavu=$(sed -n 's/^val tavuVersion = \([0-9]*\).*/\1/p' app/build.gradle.kts)
           if [ -z "$upstream" ] || [ -z "$tavu" ]; then
-            echo "::error::versionName (buildSrc Config.kt) or tavuVersion (app/build.gradle.kts) not found."; exit 1
+            echo "::error::versionName (app/app-version.properties) or tavuVersion (app/build.gradle.kts) not found."; exit 1
           fi
           echo "UPSTREAM_VERSION=$upstream" >> "$GITHUB_ENV"
           echo "APP_VERSION=$upstream.$tavu" >> "$GITHUB_ENV"

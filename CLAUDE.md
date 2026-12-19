@@ -26,9 +26,9 @@ changes small and marked (`TAVU:`), so such merges stay easy.
 
 ## Versioning
 
-- `Config.versionName` in `buildSrc` is the upstream Proton version. Never change it
+- `versionName` in `app/app-version.properties` is the upstream Proton version. Never change it
   by hand; it changes only when a new upstream release is merged.
-- `tavuVersion` in `app/build.gradle.kts` is our own counter. The app shows `<upstream>.<tavuVersion>`, e.g. `3.4.0.1`.
+- `tavuVersion` in `app/build.gradle.kts` is our own counter. The app shows `<upstream>.<tavuVersion>`, e.g. `3.5.0.1`.
   Raise it by 1 with every push to `main` that changes the app. Reset it to 1 when a new upstream
   release is merged.
 - Proton's API and the user agent get only the upstream version

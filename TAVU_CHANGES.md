@@ -10,11 +10,11 @@ in the same commit. In the code, our changes are marked with `TAVU:` comments, s
 | | |
 |---|---|
 | Upstream repository | https://github.com/ProtonDriveApps/android-drive |
-| Base tag | `3.4.0` (also the newest commit of upstream's `main`) |
-| Base commit | `51fa6fe5` (2026-11-27) |
-| Upstream version | 3.4.0 (versionCode 581 by upstream's formula in the public repository) |
+| Base tag | `3.5.0` (also the newest commit of upstream's `main`) |
+| Base commit | `d58977a5` (2026-12-17) |
+| Upstream version | 3.5.0 (versionCode 591 by upstream's formula in the public repository) |
 
-Full diff against upstream: `git diff 51fa6fe5 main`.
+Full diff against upstream: `git diff d58977a5 main`.
 
 When a new upstream release is merged, update this table and check every entry below against the
 new upstream code.
@@ -29,7 +29,7 @@ new upstream code.
 ## 2. Versioning
 
 - `app/build.gradle.kts`: `tavuVersion` (own counter) as `versionNameSuffix` of `prod`
-  (`3.4.0.1`); `tavuUpstreamVersionCode` (581) instead of the commit count; `versionCode` in CI =
+  (`3.5.0.1`); `tavuUpstreamVersionCode` (591) instead of the commit count; `versionCode` in CI =
   `tavuUpstreamVersionCode * 1000 + run number`; new BuildConfig field `UPSTREAM_VERSION_NAME`.
   `APP_VERSION_HEADER` is unchanged (upstream version).
 - `app/src/main/kotlin/me/proton/android/drive/network/DriveApiClient.kt`: the user agent has the
