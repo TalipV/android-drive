@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TAVU: own strings -->
+<resources>
+    <string name="tavu_archive_password">Passwort</string>
+    <string name="tavu_archive_password_hint">Dieses Archiv ist mit einem Passwort geschützt. Das Passwort wird nicht gespeichert.</string>
+    <string name="tavu_archive_show_password">Passwort ein- oder ausblenden</string>
+    <string name="tavu_archive_open">Öffnen</string>
+    <string name="tavu_archive_wrong_password">Falsches Passwort, oder das Archiv ist beschädigt.</string>
+    <string name="tavu_archive_damaged">Das Archiv konnte nicht gelesen werden. Vielleicht ist es beschädigt oder der Speicher ist voll.</string>
+    <string name="tavu_archive_unsupported">Hier lassen sich nur 7z- und ZIP-Archive öffnen.</string>
+    <string name="tavu_archive_too_large">Das Archiv braucht mehr Arbeitsspeicher, als dieses Gerät der App erlaubt.</string>
+    <string name="tavu_archive_empty">Dieser Ordner ist leer.</string>
+    <string name="tavu_archive_no_preview">Für diesen Dateityp hat die App keine Vorschau.</string>
+    <string name="tavu_archive_text_too_large">Diese Textdatei ist zu groß für die Vorschau.</string>
+    <string name="tavu_archive_cannot_show">Diese Datei konnte nicht angezeigt werden.</string>
+    <string name="tavu_archive_weak">Dieses ZIP nutzt die alte Verschlüsselung (ZipCrypto), die sich knacken lässt. Besser AES-256 oder 7z verwenden.</string>
+</resources>

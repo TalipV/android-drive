@@ -60,6 +60,7 @@ import kotlinx.coroutines.withContext
 import me.proton.android.drive.BuildConfig
 import me.proton.android.drive.extension.getDefaultMessage
 import me.proton.android.drive.extension.log
+import me.proton.android.drive.tavu.isTavuArchive
 import me.proton.android.drive.ui.effect.PreviewEffect
 import me.proton.android.drive.ui.handler.OpenWithHandler
 import me.proton.android.drive.ui.handler.PreviewOpenWithPlacements
@@ -360,6 +361,7 @@ class PreviewViewModel @Inject constructor(
                             openWith = openWithPlacements.placement(link, contentState),
                             isMarkdown = isMarkdownPreviewEnabled && link.isMarkdownFile,
                             fileId = link.id,
+                            isTavuArchive = link.isTavuArchive, // TAVU
                         )
                     },
                     currentIndex = currentIndex.value,
@@ -557,9 +559,11 @@ class PreviewViewModel @Inject constructor(
 
     fun getUri(fileId: FileId) = getDocumentUri(userId, fileId)
 
-    private fun DriveLink.File.getContentStateFlow(): Flow<ContentState> =
-        contentStatesCache.getOrPut(id) {
-            if (mimeType.toFileTypeCategory().toComposable() == PreviewComposable.Unknown) {
+    private fun DriveLink.File.getContentStateFlow(): Flow<ContentState> {
+        // TAVU: some archives are only recognized by their name, which is decrypted later
+        if (isTavuArchive) contentStatesCache.remove(id, NO_PREVIEW_SUPPORTED)
+        return contentStatesCache.getOrPut(id) {
+            if (mimeType.toFileTypeCategory().toComposable() == PreviewComposable.Unknown && !isTavuArchive) {
                 NO_PREVIEW_SUPPORTED
             } else if (mimeType.toFileTypeCategory() == FileTypeCategory.Text &&
                 size > configurationProvider.maxTextPreviewSize
@@ -609,6 +613,7 @@ class PreviewViewModel @Inject constructor(
                     .shareIn(viewModelScope, SharingStarted.Lazily, replay = 1)
             }
         }
+    }
 
     private suspend fun getProtonDocumentUriString(driveLink: DriveLink.File, refresh: Boolean): Result<String> {
         val cachedUriString = protonDocumentUriStringCache[driveLink.id]

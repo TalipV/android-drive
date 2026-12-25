@@ -55,6 +55,8 @@ data class PreviewViewState(
         val isMarkdown: Boolean = false,
         /** The page's file; a Markdown page shows its images only when it is set. */
         val fileId: FileId? = null,
+        /** TAVU: the page is a 7z or ZIP archive to browse. */
+        val isTavuArchive: Boolean = false,
     )
 }
 

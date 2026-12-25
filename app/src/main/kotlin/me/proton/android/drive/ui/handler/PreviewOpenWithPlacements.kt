@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
+import me.proton.android.drive.tavu.isTavuArchive
 import me.proton.core.drive.base.domain.entity.toFileTypeCategory
 import me.proton.core.drive.drivelink.domain.entity.DriveLink
 import me.proton.core.drive.files.preview.presentation.component.PreviewComposable
@@ -110,5 +111,5 @@ class PreviewOpenWithPlacements(
         get() = !isProtonCloudFile && !isTrashed && sharePermissions?.canRead != false
 
     private val DriveLink.File.hasPreview: Boolean
-        get() = mimeType.toFileTypeCategory().toComposable() != PreviewComposable.Unknown
+        get() = mimeType.toFileTypeCategory().toComposable() != PreviewComposable.Unknown || isTavuArchive // TAVU
 }

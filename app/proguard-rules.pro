@@ -32,4 +32,9 @@
 
 -keep class me.proton.core.paymentiap.presentation.ui.BillingIAPFragment { <init>(); }
 
+# TAVU: optional parts of commons-compress (zstd, brotli, pack200, OSGi) that are not on the classpath
+-dontwarn org.apache.commons.compress.**
+-dontwarn org.apache.commons.io.**
+-dontwarn org.apache.commons.lang3.**
+
 -dontoptimize

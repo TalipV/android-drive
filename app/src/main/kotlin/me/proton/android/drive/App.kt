@@ -21,12 +21,14 @@ package me.proton.android.drive
 import android.app.Application
 import dagger.hilt.android.HiltAndroidApp
 import me.proton.android.drive.initializer.MainInitializer
+import me.proton.core.drive.files.preview.tavu.TavuArchiveViewModel
 
 @HiltAndroidApp
 class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        TavuArchiveViewModel.deleteLeftovers(this) // TAVU
         MainInitializer.init(this)
     }
 }

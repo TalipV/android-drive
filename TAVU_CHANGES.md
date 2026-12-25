@@ -97,3 +97,21 @@ which can take half a minute, so a move looked like it had not worked.
   move took ("TAVU move started ... ms after confirming", "TAVU move of ... took ... ms").
   Refreshing the folders afterwards was already there: upstream wraps the move in `updateEventAction`,
   which fetches the server's changes right after it.
+
+## 10. Password-protected archives (since 3.5.0.2)
+
+Upstream shows only an icon for archives. Here a tap on a 7z or ZIP file asks for its password (if
+it has one) and lets the user browse it, read-only. Images, PDF, text, audio and video open inside the
+app with upstream's previews. "Open with" in the top bar still hands over the whole, encrypted archive.
+- Clean-up: only the tapped file is unpacked, into the app's private cache (`cache/tavu_archive`), and
+  deleted when the user goes back to the list. Everything goes when the page is left, after 5 minutes
+  in the background and, if the app was killed, at its next start. The password is never stored.
+- While Android freezes the app in the background, the 5 minutes take effect when it wakes up.
+- `drive/preview/.../preview/tavu/` (new): `TavuArchiveReader.kt` (reading, with
+  `TavuArchiveReaderTest.kt`), `TavuArchiveViewModel.kt` (state, clean-up), `TavuArchivePreview.kt`
+  (UI); strings `drive/preview/src/main/res/values*/strings_tavu_archive.xml` (new).
+- `Preview.kt` (`PreviewComposable.Archive`), `PreviewViewState.kt` (`isTavuArchive`),
+  `PreviewViewModel.kt` (archives are downloaded and marked), `PreviewOpenWithPlacements.kt`,
+  `App.kt` (clean-up at start), `app/.../tavu/TavuArchive.kt` (new).
+- Libraries: `commons-compress` and `xz` (7z), `zip4j` (ZIP) in `gradle/libs.versions.toml` and
+  `drive/preview/build.gradle.kts`; `-dontwarn` rules in `app/proguard-rules.pro`.

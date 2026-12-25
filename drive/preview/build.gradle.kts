@@ -44,6 +44,11 @@ driveModule(
     implementation(libs.androidx.media3.ui)
     implementation(libs.markdownRenderer)
     implementation(libs.markdownRenderer.m3)
+    // TAVU: 7z and ZIP archives
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.tavu.commons.compress)
+    implementation(libs.tavu.xz)
+    implementation(libs.tavu.zip4j)
     testImplementation(libs.androidx.compose.ui.test.junit)
     testImplementation(libs.androidx.compose.uiTestManifest)
 }

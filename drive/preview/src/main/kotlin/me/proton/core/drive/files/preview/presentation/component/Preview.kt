@@ -116,6 +116,7 @@ import me.proton.core.drive.files.preview.presentation.component.state.PreviewCo
 import me.proton.core.drive.files.preview.presentation.component.state.OpenWithDownload
 import me.proton.core.drive.files.preview.presentation.component.state.OpenWithPlacement
 import me.proton.core.drive.files.preview.presentation.component.state.PreviewViewState
+import me.proton.core.drive.files.preview.tavu.TavuArchivePreview
 import me.proton.core.drive.thumbnail.presentation.extension.preCache
 import me.proton.core.util.kotlin.exhaustive
 import kotlin.time.Duration
@@ -588,6 +589,18 @@ fun PreviewContent(
             )
             else -> Unit
         }
+        // TAVU: browse 7z and ZIP archives
+        PreviewComposable.Archive -> TavuArchivePreview(
+            uri = requireIsInstance(source),
+            maxTextPreviewSize = maxTextPreviewSize,
+            maxMarkdownPreviewSize = maxMarkdownPreviewSize,
+            isFullScreen = isFullScreen,
+            isFocused = isFocused,
+            topBarHeight = topBarHeight,
+            viewEvent = viewEvent,
+            userScrollEnabled = userScrollEnabled,
+            modifier = modifier,
+        )
         PreviewComposable.Unknown -> UnknownPreview()
     }.exhaustive
 }
@@ -988,6 +1001,8 @@ fun PreviewPreviewError() {
  */
 fun PreviewViewState.Item.toComposable(): PreviewComposable = if (category == FileTypeCategory.Text && isMarkdown) {
     PreviewComposable.Markdown
+} else if (isTavuArchive) { // TAVU
+    PreviewComposable.Archive
 } else {
     category.toComposable()
 }
@@ -1027,6 +1042,7 @@ enum class PreviewComposable {
     ProtonSheet,
     Text,
     Markdown,
+    Archive, // TAVU
     Unknown,
 }
 
