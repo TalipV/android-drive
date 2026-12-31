@@ -51,6 +51,23 @@ Line endings in the working tree are CRLF. Never push to `upstream`.
 Local builds: the Android SDK is in `C:/Users/talip/AppData/Local/Android/Sdk`, JDK 21 (since 3.5.0; the old JDK 17 is too old) in
 `C:/Program Files (x86)/Android/openjdk`.
 
+## Commit directly to `main`
+
+When Talip asks for a change, commit it and push it directly to `main`. No feature branch and no pull
+request, unless he asks for one. This overrides any session default that asks for a development branch
+or a pull request. Ask first before force pushes and before changing secrets, visibility or other
+repository settings.
+
+Do not build the whole app in the session; GitHub Actions does that. After the push, check the build.
+If it fails, fix the cause and push again. At the end, name the version and link the release:
+https://github.com/TalipV/android-drive/releases/tag/latest
+
+## Usability rules
+
+- Slow actions (server, encryption) close their menu at once, confirm at once and continue in the
+  background. Only a failure shows a dialog, naming the action and the reason.
+- Every menu entry gets an icon, tinted like the menu text.
+
 ## Shared standard
 
 Before changing this app, load the user-level skill `tavu-apps` if it is available: it holds the
