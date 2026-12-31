@@ -50,3 +50,9 @@ Line endings in the working tree are CRLF. Never push to `upstream`.
 
 Local builds: the Android SDK is in `C:/Users/talip/AppData/Local/Android/Sdk`, JDK 21 (since 3.5.0; the old JDK 17 is too old) in
 `C:/Program Files (x86)/Android/openjdk`.
+
+## Shared standard
+
+Before changing this app, load the user-level skill `tavu-apps` if it is available: it holds the
+technical standard shared by all of Talip's apps. Where it differs from the rules of this repository,
+this repository wins.
